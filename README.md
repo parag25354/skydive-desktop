@@ -1,36 +1,58 @@
+<div align="center">
+
+<img src="docs/skydive.png" width="100%" alt="Skydive — Codex Desktop on Linux. A parachute carries a mouse pointer over the mountains." />
+
 # Skydive for Codex Desktop
 
-A Linux plugin that lets Codex see the monitor I choose, move my real cursor and type into the app I’m using.
+**Share one monitor with Codex and let it use your real mouse and keyboard on Linux.**
 
-## Open from Codex
+[![Fedora KDE](https://img.shields.io/badge/Fedora-44%20KDE-8ab4ff?style=for-the-badge&logo=fedora&logoColor=white&labelColor=222339)](#install)
+[![Wayland](https://img.shields.io/badge/Wayland-PipeWire-84efd0?style=for-the-badge&labelColor=222339)](#support)
+[![Codex plugin](https://img.shields.io/badge/Codex-Plugin%200.4.3-c5a6ff?style=for-the-badge&labelColor=222339)](#codex)
+[![License](https://img.shields.io/badge/License-Apache%202.0-ffc889?style=for-the-badge&labelColor=222339)](LICENSE)
 
-Once installed, start a new Codex Desktop chat and say **“Use Skydive to open the panel.”** The plugin opens the native window in your Linux desktop session. You can also ask **“Is Skydive sharing?”** or **“Stop Skydive.”** No terminal command is needed for normal use.
+<a href="#install"><kbd>  Install   </kbd></a> 
+<a href="#codex"><kbd>  Connect to Codex   </kbd></a> 
+<a href="#gallery"><kbd>  Gallery   </kbd></a> 
+<a href="#help"><kbd>  Troubleshooting   </kbd></a>
 
-## Why I built it
+</div>
 
-I kept taking screenshots, pasting them into chat and explaining what changed after each click. On my Fedora KDE laptop, I also wanted Codex to switch between apps using the same cursor I use.
+## 🪂 Why I built Skydive
 
-I built Skydive so I could approve one monitor, set a timer and stop sharing in one click. I tested it in Brave by asking Codex to search Google for `chatgpt` and open the official result.
+I got tired of taking screenshots, pasting them into chat and explaining what changed after every click. I wanted to tell Codex what to do on my Fedora KDE laptop and watch my own cursor do it.
 
-⭐ [Star the repo](https://github.com/parag25354/skydive-desktop) if you find it useful.
+I tried it in Brave. I asked Codex to search Google for `chatgpt` and open the official result. Skydive moved my cursor to the search box, typed the query and opened [chatgpt.com](https://chatgpt.com/).
 
-**[Install](#quick-start-on-fedora-kde) · [Connect to Codex](#check-the-plugin-connection) · [Start sharing](#start-a-session) · [Troubleshooting](#troubleshooting) · [Security](SECURITY.md)**
+> [!TIP]
+> Already installed? Open a **new Codex chat** and say **“Use Skydive to open the panel.”** You only need the terminal for setup.
 
-![Skydive panel with sharing off and a five-minute timer](docs/panel.png)
+<div align="center">
 
-## Test results
+⭐ <a href="https://github.com/parag25354/skydive-desktop"><strong>Star the repo</strong></a> if Skydive helps you.
 
-| Desktop or test | What I checked |
-| --- | --- |
-| Fedora 44 KDE · Wayland | Shared a monitor through PipeWire and used the real mouse and keyboard. |
-| Brave · Google Search | Opened a new tab, clicked Google’s search box, typed `chatgpt` and opened chatgpt.com. |
-| Local form | Clicked five fields and verified all five fictional entries. Nothing was submitted. |
-| Codex plugin | A fresh Codex session found all five tools. The status check worked with sharing off. |
-| X11 | Tested viewing on a disposable Xvfb desktop. Hardware X11 is still unverified. |
+</div>
 
-## Quick start on Fedora KDE
+<a id="gallery"></a>
+## 📸 Gallery
 
-Use Python 3.11 or newer and the [Codex CLI](https://developers.openai.com/codex/cli/) in your Linux desktop session. Run these commands as your regular user. You need GitHub access to clone a private copy.
+<div align="center">
+  <img src="docs/panel.png" width="48%" alt="Sharing off. Select a monitor, share with control or paste a screenshot. The default limit is five minutes." />
+  <img src="docs/active.png" width="48%" alt="Control live. The centered timer shows 15 minutes and a red square that stops the session." />
+</div>
+
+| 🔴 Sharing off | 🟢 Control live |
+| :--- | :--- |
+| Pick a monitor and review the private preview. You can cancel before Codex sees a frame. | The green ring shows the time left. Click the red square to stop. When you minimize Skydive, the same button floats above your apps. |
+
+<a id="install"></a>
+## 🚀 Install on Fedora KDE
+
+I tested Skydive on **Fedora 44 KDE Plasma with Wayland**. Use Python 3.11 or newer, [Codex Desktop](https://developers.openai.com/codex/app/) and the [Codex CLI](https://developers.openai.com/codex/cli/) under the same Linux account.
+
+### Run once
+
+Clone the repo using an account with access. Run setup from a terminal inside your graphical desktop as your regular user.
 
 ```bash
 git clone https://github.com/parag25354/skydive-desktop.git
@@ -38,30 +60,56 @@ cd skydive-desktop
 bash install.sh
 ```
 
-If you downloaded a ZIP, extract the entire folder and run **`bash install.sh`** beside this README. The hidden `.agents` and `.codex-plugin` folders are part of the install.
+**Using the [GitHub ZIP](https://github.com/parag25354/skydive-desktop/archive/refs/heads/main.zip)?** Extract the whole folder, including its hidden files, and run `bash install.sh` beside this README.
 
-The script checks the desktop packages and asks before running DNF on Fedora. It installs a local launcher, registers the Skydive marketplace and opens the panel with sharing off. The first session defaults to five minutes. You approve every share.
+Setup checks your desktop packages, asks before running DNF and adds Skydive to your app menu. It also installs the Codex plugin. Sharing starts **off**. Keep the checkout if you want to update the local marketplace later.
 
-| Command | What it does |
+<details>
+<summary><strong>Other install options</strong></summary>
+
+| Command | Use it to |
 | --- | --- |
-| `bash install.sh --check` | Check dependencies |
-| `bash install.sh --standalone` | Install and open the panel only |
-| `bash install.sh --no-launch` | Install the helper and plugin without opening the window |
-| `~/.local/bin/skydive` | Open the panel manually from your desktop session |
-| `~/.local/bin/skydive stop` | End the share |
+| `bash install.sh --check` | Check dependencies before installing |
+| `bash install.sh --standalone` | Install and open the panel without registering a plugin |
+| `bash install.sh --no-launch` | Install the panel and plugin without opening the window |
+| `~/.local/bin/skydive` | Open the panel manually from the same desktop session |
 
-## Check the plugin connection
+</details>
 
-Open a **new Codex chat**. Select Skydive from Plugins or mention `@Skydive`. Ask **“Use Skydive to check my sharing status.”** You should see **Sharing is off** before you approve anything.
+<details>
+<summary><strong>Install only the Codex plugin from GitHub</strong></summary>
 
-From the repository folder, run these checks if you want to verify the installation yourself.
+If you already have the [desktop dependencies](#dependencies), use the commands below instead of registering a local checkout. The marketplace name is `skydive-linux` and the plugin name is `skydive`.
+
+```bash
+codex plugin marketplace add parag25354/skydive-desktop
+codex plugin add skydive@skydive-linux
+```
+
+</details>
+
+<a id="codex"></a>
+## 🔌 Connect to Codex
+
+Open a **new chat** after installation. Select Skydive from Plugins or mention `@Skydive`. Try these prompts.
+
+| Say this in Codex | What you should see |
+| --- | --- |
+| **Use Skydive to check my sharing status.** | “Sharing is off” before your first session |
+| **Open the Skydive panel.** | The local window opens in your desktop session |
+| **Stop Skydive.** | If sharing is active, the session ends and the ring turns red |
+
+<details>
+<summary><strong>Verify the connection and see all five tools</strong></summary>
+
+Run these commands in the repository folder.
 
 ```bash
 codex plugin list --marketplace skydive-linux --json
 python3 -B check_plugin.py
 ```
 
-The first command should report Skydive as installed and enabled. The second checks both plugin manifests, starts the MCP server over standard input and output, checks the inline panel and lists all five tools in an isolated runtime. It never captures your desktop. Use `python3 -B check_plugin.py --local-status` to read your actual session’s timer.
+Look for `"installed": true` and `"enabled": true` in the plugin list. The second command tests the bundled MCP server in an isolated runtime. It checks tool discovery and the status card without capturing your screen. To read your current session’s text status, run `python3 -B check_plugin.py --local-status`.
 
 | Codex tool | What it does |
 | --- | --- |
@@ -71,23 +119,72 @@ The first command should report Skydive as installed and enabled. The second che
 | `skydive_act` | Perform one action in control mode and return the next frame |
 | `skydive_stop` | End access immediately |
 
-## Start a session
+</details>
 
-1. Say **Open the Skydive panel** in Codex. You can also run `./skydive` directly.
-2. Choose **Select monitor** for viewing or **Share + control** for your cursor and keyboard. Approve one monitor in KDE. Check the private preview.
-3. Pick a session limit. Choose **Start sharing** or **Review control**. Read the local prompt and click **Accept and start**. Cancel is the default.
-4. Switch to your target app. Ask Codex to look at the screen or give it a specific task. For example, “Use Skydive to search Google for chatgpt in Brave.”
-5. Click the **center stop button** to stop immediately. You can also use KDE’s sharing indicator, ask Codex to stop, or run `./skydive stop`.
+## 🖱️ Start a session
 
-![Live control with a centered stop button](docs/active.png)
+1. **Choose what to share.** Use **Paste screenshot** for a cropped image, **Select monitor** for viewing or **Share + control** for mouse and keyboard access.
+2. **Review the preview.** Choose one monitor in KDE. For control, grant both pointer and keyboard access. Make sure the preview shows the intended monitor.
+3. **Set your timer.** The default is **5 minutes**. Choose **Start sharing** or **Review control**. Read the prompt and click **Accept and start**. The dialog defaults to **Cancel**.
+4. **Give Codex a task.** Bring the target app to the front. Try “Use Skydive to move my cursor to the middle of this monitor once, without clicking. Then stop sharing.”
 
-Red means off. A green ring and countdown mean sharing is live. Click the red square inside the ring to stop. The ring shows the fraction remaining. Pick 5, 10, 15, 30, 60, 120 or 240 minutes. **Unlimited** requires a separate risk checkbox. It stays on until you disconnect, lock the desktop or end the session. New sessions default to five minutes.
+> [!IMPORTANT]
+> **Stop immediately** by clicking the red square inside the countdown ring. You can also use KDE’s sharing indicator or run `~/.local/bin/skydive stop`.
 
-**Share once** gives Codex the preview for one request within two minutes. For a single app, copy a cropped screenshot and choose **Paste screenshot**.
+<details>
+<summary><strong>Sharing modes and time limits</strong></summary>
 
-## Desktop dependencies
+**Share once** allows one read of the preview within two minutes. **Start sharing** lets Codex request fresh images while you switch apps. **Share + control** also allows mouse and keyboard input.
 
-Fedora KDE Wayland supports viewing and control through PipeWire and the desktop portals. X11 supports viewing with a compatible lock service. Other setups can use pasted screenshots. The Codex app and the window need the same Linux user and runtime directory.
+Timed shares last 5, 10, 15, 30, 60, 120 or 240 minutes. **Unlimited** requires a separate risk checkbox. Stop it yourself, lock the desktop or end your session. The next session defaults to five minutes.
+
+</details>
+
+> [!WARNING]
+> Images Codex requests enter your chat. Programs running as your Linux user can access an active grant. Keyboard input follows focus, even across monitors. Close sensitive apps and keep the intended window in front. [Read the security notes](SECURITY.md).
+
+<a id="support"></a>
+## 🐧 Linux support and test results
+
+[Linux checks on GitHub Actions](https://github.com/parag25354/skydive-desktop/actions/workflows/linux.yml) · [Local tests](#run-the-tests)
+
+### Distro compatibility
+
+| Distribution | Desktop / session | Status | Setup |
+| --- | --- | --- | --- |
+| **Fedora 44** | KDE Plasma · Wayland | 🟢 Tested | Automatic Fedora setup |
+| Fedora (other versions) | KDE / GNOME · Wayland | 🟡 Untested | Fedora installer available |
+| **Arch Linux** | KDE Plasma · Wayland | 🟡 Expected | Manual dependencies |
+| EndeavourOS | KDE Plasma · Wayland | 🟡 Expected | Manual dependencies |
+| Manjaro | KDE Plasma · Wayland | 🟡 Expected | Manual dependencies |
+| CachyOS | KDE Plasma · Wayland | 🟡 Expected | Manual dependencies |
+| Garuda Linux | KDE Plasma · Wayland | 🟡 Expected | Manual dependencies |
+| Ubuntu / Kubuntu | GNOME / KDE · Wayland | ⚪ Untested | Manual dependencies |
+| Debian | GNOME / KDE · Wayland | ⚪ Untested | Manual dependencies |
+| Linux Mint | Cinnamon · X11 / Wayland | ⚪ Untested | Manual setup; portal support may vary |
+| Pop!_OS | COSMIC / GNOME · Wayland | ⚪ Untested | Manual setup; portal support may vary |
+| openSUSE Leap / Tumbleweed | KDE / GNOME · Wayland | ⚪ Untested | Manual dependencies |
+| NixOS | KDE / GNOME · Wayland | ⚪ Untested | Manual environment setup |
+| Other Linux distros | Varies | ⚪ Untested | Manual setup; depends on desktop services |
+
+🟢 **Tested** means I used this setup. 🟡 **Expected** means the KDE Wayland stack is similar to my Fedora setup, but I haven't tested that distro. ⚪ **Untested** means I can't confirm it works yet. The installer only offers automatic package installation on Fedora.
+
+For manual setup, you need Python 3.11+, PySide6, PyGObject, Pillow, GStreamer with PipeWire, and the desktop's xdg-desktop-portal backend. See [dependencies](#dependencies), then run `bash install.sh --check`. Screen sharing and control depend on the session and portal features available on your desktop. X11 view-only checks passed under Xvfb; a physical X11 desktop and X11 control still need testing.
+
+### What I tested
+
+| Test | Result |
+| --- | --- |
+| Fedora 44 · KDE · Wayland | Selected one monitor through KDE, captured frames with PipeWire and used real mouse and keyboard input. |
+| Brave · Google | Searched for `chatgpt` and verified that the official result opened. |
+| Local form | Clicked five fields and checked all five fictional entries. Nothing was submitted. |
+| Codex Desktop | A fresh connection found all five tools, opened the panel and reported sharing off. |
+
+If monitor capture is unavailable, you can paste a screenshot for one-time sharing. If you test another distro, please open an issue with the distro version, desktop, session type and what worked.
+
+<a id="dependencies"></a>
+<details>
+<summary><strong>📦 Fedora packages and the Qt fallback</strong></summary>
 
 ```bash
 sudo dnf install python3-pyside6 python3-gobject python3-pillow python3-gstreamer1 pipewire-gstreamer gstreamer1-plugins-base gstreamer1-plugins-good xdg-desktop-portal xdg-desktop-portal-kde
@@ -104,33 +201,47 @@ An existing `~/.local/bin/skydive` can also launch the desktop window. Use the l
 
 Other Linux desktops can use the panel when they provide the required libraries and portal interfaces. The installer only offers DNF on Fedora. A compatible Python environment can be selected with `SKYDIVE_PYTHON=/path/to/venv/bin/python bash install.sh`.
 
-## Troubleshooting
+</details>
 
-- **Transport closed** — open a new Codex chat after updating the plugin. If it persists, restart Codex Desktop, run the connection checks above and make sure the panel is running under the same Linux user.
-- **Missing tools** — check that Skydive is enabled in Plugins. Run `bash install.sh --no-launch` in the checkout to refresh the cached plugin, then start a new chat.
-- **No desktop session** — run `~/.local/bin/skydive` from your KDE terminal. Codex and the panel need the same user and runtime directory.
-- **No input** — choose **Share + control**, approve both devices in KDE and accept in Skydive. A view-only session only allows images. If an action times out, inspect the screen before trying anything else.
+<a id="help"></a>
+## 🛠️ Troubleshooting
 
-## How it works
+| What happened | What to try |
+| --- | --- |
+| **Transport closed** | Start a new Codex chat. If the connection still fails, restart Codex Desktop and run the [connection checks](#codex). |
+| **Skydive is missing from Plugins** | Run `bash install.sh --no-launch` in the checkout, then open a new chat. |
+| **The panel won’t open** | Open **Skydive** from the KDE menu. Check that Codex and Skydive use the same Linux account and runtime directory. |
+| **Codex can see the screen but can’t type** | Stop the view-only session. Choose **Share + control**, allow both devices in KDE and accept locally. |
+| **An action timed out** | Ask Codex to check the screen before retrying. The first action may already have reached the app. |
 
-The [Codex plugin](plugins/skydive) starts a local Python MCP server over stdio. The server talks to the native Qt panel over a per-user Unix socket. KDE provides the monitor stream and input permissions. Each action checks the target against a fresh observation and normally returns the next frame in the same call.
+<details>
+<summary><strong>🔄 Update or remove the Codex integration</strong></summary>
 
-Codex receives requested frames in your chat. Other programs running as your Linux user can also access an active grant. Keep private apps off the selected monitor and check which window has keyboard focus. Read [SECURITY.md](SECURITY.md) before sharing.
-
-## Install from GitHub with the Codex CLI
-
-If you already installed the desktop dependencies and have Git access to this repo, you can register just the plugin from GitHub. Use one installation method per marketplace.
+For a local Git checkout, stop sharing and close the panel before updating.
 
 ```bash
-codex plugin marketplace add parag25354/skydive-desktop
-codex plugin add skydive@skydive-linux
+git pull --ff-only
+bash install.sh --no-launch
 ```
 
-For a local install, keep the checkout for future updates. To remove the integration, stop sharing, run `codex plugin remove skydive@skydive-linux` and then `codex plugin marketplace remove skydive-linux`.
+To remove the plugin and its marketplace from Codex, run the following.
 
-## Run the tests
+```bash
+codex plugin remove skydive@skydive-linux
+codex plugin marketplace remove skydive-linux
+```
 
-The self-contained plugin lives under [plugins/skydive](plugins/skydive). It includes a skill, a Python MCP server, an inline status card for compatible hosts, and the native Qt panel. Only the desktop panel can issue grants.
+The standalone launcher and desktop menu entry remain available.
+
+</details>
+
+## 🔧 How it works
+
+The [Codex plugin](plugins/skydive) uses a local Python MCP server to talk to the Qt panel over a per-user Unix socket. KDE handles screen capture and input permissions. Each action checks the target against a fresh frame and normally returns the next image in the same call.
+
+<a id="run-the-tests"></a>
+<details>
+<summary><strong>Run the Linux checks</strong></summary>
 
 ```bash
 PYTHONPATH=plugins/skydive python3 -B -m unittest discover -s tests
@@ -138,7 +249,9 @@ PYTHONPATH=plugins/skydive python3 -B -m unittest discover -s tests
 PYTHONPATH=plugins/skydive python3 -B tests/isolated.py
 ```
 
-## Project notes
+</details>
+
+## 💜 Credits
 
 I used ChatGPT and LM Studio with Qwen and other models to help build and debug Skydive.
 
