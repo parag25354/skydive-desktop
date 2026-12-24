@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "skydive",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "Consent-based Linux desktop sharing and control for Codex with a local timer and stop button.",
   "license": "Apache-2.0",
   "extensions": {

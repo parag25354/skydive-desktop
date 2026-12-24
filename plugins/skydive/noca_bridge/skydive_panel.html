@@ -74,7 +74,7 @@ window.addEventListener("message", event => {
 });
 openPanel.onclick = () => call("panel");
 power.onclick = () => call(active ? "stop" : "panel");
-send("ui/initialize", {appInfo:{name:"Skydive",version:"0.4.2"},appCapabilities:{},protocolVersion:"2026-01-26"})
+send("ui/initialize", {appInfo:{name:"Skydive",version:"0.4.3"},appCapabilities:{},protocolVersion:"2026-01-26"})
 .then(() => {
   connected = true;
   parent.postMessage({jsonrpc:"2.0",method:"ui/notifications/initialized",params:{}}, "*");

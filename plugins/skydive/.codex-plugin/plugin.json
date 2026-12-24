@@ -1,6 +1,6 @@
 {
   "name": "skydive",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "Consent-based Linux desktop sharing and control for Codex with a local timer and stop button.",
   "license": "Apache-2.0",
   "skills": "./skills/",

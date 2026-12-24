@@ -14,7 +14,10 @@ class Package(unittest.TestCase):
     def test_discovery_and_off(self):
         portable = json.loads((ROOT / 'mcp.json').read_text())['mcpServers']['skydive']
         legacy = json.loads((ROOT / '.mcp.json').read_text())['mcpServers']['skydive']
-        self.assertEqual(portable, {'type':'stdio', **legacy})
+        self.assertEqual(portable, {'type':'stdio', **{k:v for k,v in legacy.items() if k != 'env_vars'}})
+        self.assertEqual(set(legacy['env_vars']), {
+            'XDG_RUNTIME_DIR', 'WAYLAND_DISPLAY', 'DISPLAY', 'XDG_SESSION_TYPE',
+            'XDG_CURRENT_DESKTOP', 'XAUTHORITY', 'DBUS_SESSION_BUS_ADDRESS', 'XDG_SESSION_DESKTOP'})
         requests = [
             ('initialize', {'protocolVersion':'2025-06-18','clientInfo':{'name':'test','version':'1'},'capabilities':{}}),
             ('tools/list', {}),

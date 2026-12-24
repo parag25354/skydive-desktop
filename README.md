@@ -2,6 +2,10 @@
 
 A Linux plugin that lets Codex see the monitor I choose, move my real cursor and type into the app I’m using.
 
+## Open from Codex
+
+Once installed, start a new Codex Desktop chat and say **“Use Skydive to open the panel.”** The plugin opens the native window in your Linux desktop session. You can also ask **“Is Skydive sharing?”** or **“Stop Skydive.”** No terminal command is needed for normal use.
+
 ## Why I built it
 
 I kept taking screenshots, pasting them into chat and explaining what changed after each click. On my Fedora KDE laptop, I also wanted Codex to switch between apps using the same cursor I use.

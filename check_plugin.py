@@ -25,7 +25,9 @@ def verify(tmp, local=False):
         raise ValueError("Missing skill")
     target = json.loads((plugin / compat["mcpServers"]).read_text())["mcpServers"]["skydive"]
     portable = json.loads((plugin / "mcp.json").read_text())["mcpServers"]["skydive"]
-    if portable != {"type": "stdio", **target}:
+    if not {"WAYLAND_DISPLAY", "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS"} <= set(target.get("env_vars", [])):
+        raise ValueError("Codex desktop-session forwarding is missing")
+    if portable != {"type": "stdio", **{k:v for k,v in target.items() if k != "env_vars"}}:
         raise ValueError("The MCP transport definitions disagree")
     if target["command"] != "python3" or target["args"] != ["-B", "-I", "${PLUGIN_ROOT}/server.py"]:
         raise ValueError("Unexpected plugin entry point")
