@@ -29,7 +29,7 @@ main:has(.live) p{color:#65ed95}
 <script>
 const power = document.getElementById("switch"), openPanel = document.getElementById("open");
 const state = document.getElementById("state");
-let serial = 0, connected = false, active = false, busy = false;
+let serial = 0, connected = false, active = false, statusBusy = false;
 const pending = new Map();
 function send(method, params) {
   const id = ++serial;
@@ -52,16 +52,16 @@ function render(label) {
   power.disabled = openPanel.disabled = false;
 }
 async function call(tool) {
-  if (!connected || busy && tool === "status") return;
+  if (!connected || (statusBusy && tool === "status")) return;
   const request = ++serial;
-  busy = true;
+  if (tool === "status") statusBusy = true;
   try {
     const result = await send("tools/call", {name:"skydive_"+tool,arguments:{}});
     if (request+1 === serial && tool !== "panel") render(result.content[0].text);
     if (tool === "panel" && !active) state.textContent = result.content[0].text;
   } catch {
     state.textContent = "Check the desktop panel";
-  } finally { busy = false; }
+  } finally { if (tool === "status") statusBusy = false; }
 }
 window.addEventListener("message", event => {
   if (event.source !== parent || event.data?.jsonrpc !== "2.0") return;

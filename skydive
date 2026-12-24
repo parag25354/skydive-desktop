@@ -8,6 +8,23 @@ if [[ -f "$here/install.sh" ]]; then
 else
     root="$home"
 fi
+
+# Fast path: dispatch headless CLI & MCP commands to native Rust binary when built/installed.
+rust_bin=""
+for candidate in "$root/rust/target/release/skydive-rs" "$HOME/.local/bin/skydive-rs" "$(command -v skydive-rs 2>/dev/null || true)"; do
+    if [[ -n "$candidate" && -x "$candidate" ]]; then
+        rust_bin="$candidate"
+        break
+    fi
+done
+case "${1:-start}" in
+    mcp|status|read|act|stop|doctor|bench)
+        if [[ -n "$rust_bin" ]]; then
+            exec "$rust_bin" "$@"
+        fi
+        ;;
+esac
+
 py=python3
 if [[ -s "$home/python-path" ]]; then
     read -r py < "$home/python-path"
@@ -15,10 +32,4 @@ elif [[ -x "$home/venv/bin/python" ]]; then
     py="$home/venv/bin/python"
 fi
 py=${SKYDIVE_PYTHON:-$py}
-if [[ ${1:-start} == start ]]; then
-    if ! "$py" -B -I -c 'import PySide6.QtWidgets, gi, PIL' 2>/dev/null; then
-        echo "Extract the full Linux ZIP and run bash install.sh in its folder." >&2
-        exit 1
-    fi
-fi
 exec "$py" -B -I "$root/plugins/skydive/desktop.py" "$@"

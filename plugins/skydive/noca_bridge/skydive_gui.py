@@ -1,9 +1,9 @@
 """The visible window is the only place a sharing grant can start."""
+import math
 import os
 import signal
-import math
 import time
-from threading import Event
+from threading import Event, Lock
 
 from PySide6.QtCore import QBuffer, QIODevice, QLockFile, QThread, QTimer, Qt, Signal
 from PySide6.QtGui import QImage, QPixmap, QPainter, QPen, QColor
@@ -35,11 +35,29 @@ class Monitor(QThread):
     def __init__(self, control=False):
         super().__init__()
         self.control = control
-        self.command = None
-        self.followup = False
-        self.until = 0
+        self._lock = Lock()
+        self._command = None
+        self._followup = False
+        self._until = 0
         self.cancel = Event()
         self.wake = Event()
+
+    def set_until(self, value):
+        with self._lock:
+            self._until = value
+
+    def get_until(self):
+        with self._lock:
+            return self._until
+
+    def enqueue(self, command, followup):
+        with self._lock:
+            self._command = command
+            self._followup = followup
+            self.wake.set()
+
+    def request_frame(self):
+        self.wake.set()
 
     def run(self):
         stream = None
@@ -53,18 +71,20 @@ class Monitor(QThread):
                 stream.io.control = True
 
             def checkpoint():
-                if self.cancel.is_set() or time.monotonic() >= self.until:
+                if self.cancel.is_set() or time.monotonic() >= self.get_until():
                     raise Blocked("Control stopped.")
 
             while not self.cancel.is_set():
                 capture = True
-                if self.command is not None:
-                    command, self.command = self.command, None
+                with self._lock:
+                    command, self._command = self._command, None
+                    followup, self._followup = self._followup, False
+                    self.wake.clear()
+                if command is not None:
                     checkpoint()
                     driver.apply(stream, command, checkpoint)
-                    capture = self.followup
+                    capture = followup
                     if capture:
-                        self.followup = False
                         if self.cancel.wait(0.09):
                             break
                         checkpoint()
@@ -74,14 +94,16 @@ class Monitor(QThread):
                     _, image = stream.observe()
                     frame = QImage(image.tobytes(), image.width, image.height,
                                    image.width * 3, QImage.Format_RGB888).copy()
-                    if self.control and self.until:
+                    if self.control and self.get_until():
                         checkpoint()
                         frame = frame.scaled(1280, 960, Qt.KeepAspectRatio, Qt.SmoothTransformation)
                         driver.remember(image, (frame.width(), frame.height()))
                     self.ready.emit(frame)
                 while not self.wake.wait(0.15):
                     stream.check()
-                self.wake.clear()
+                    with self._lock:
+                        if self._command is not None:
+                            break
         except Blocked as exc:
             self.failed.emit(str(exc))
         except Exception:
@@ -290,6 +312,8 @@ class Window(QWidget):
 
     def handle(self, client):
         if not client.canReadLine():
+            if client.bytesAvailable() >= 96:
+                self.respond(client, b"Invalid action")
             return
         op = bytes(client.readLine())
         if op.startswith((b"act ", b"run ")):
@@ -304,9 +328,7 @@ class Window(QWidget):
                 self.respond(client, b"Invalid action")
                 return
             self.pending = client
-            self.worker.followup = op.startswith(b"run ")
-            self.worker.command = command
-            self.worker.wake.set()
+            self.worker.enqueue(command, op.startswith(b"run "))
         elif op == b"panel\n":
             self.showNormal()
             self.raise_()
@@ -324,7 +346,7 @@ class Window(QWidget):
                 self.respond(client, data)
             elif self.worker:
                 self.pending = client
-                self.worker.wake.set()
+                self.worker.request_frame()
             else:
                 try:
                     self.respond(client, self.grant.take(lambda: jpeg(self.grab_monitor())))
@@ -535,7 +557,7 @@ class Window(QWidget):
             return
         self.grant.allow(control=control, minutes=minutes)
         if control:
-            self.worker.until = self.grant.until
+            self.worker.set_until(self.grant.until)
         self.active("Click the circle to stop sharing.")
         self.showMinimized()
         self.sync_indicator()
