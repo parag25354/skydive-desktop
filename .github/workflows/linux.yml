@@ -17,12 +17,13 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y python3-venv python3-gi python3-pil python3-gst-1.0 gir1.2-gst-plugins-base-1.0 gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-pipewire xvfb libxcb-cursor0 libxkbcommon-x11-0 libegl1 libgl1 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxcb-xinerama0
-          /usr/bin/python3 -m venv --system-site-packages .venv
-          .venv/bin/python -m pip install 'PySide6-Essentials>=6.7,<7'
+          /usr/bin/python3 -m venv --system-site-packages "$RUNNER_TEMP/skydive-env"
+          "$RUNNER_TEMP/skydive-env/bin/python" -m pip install 'PySide6-Essentials>=6.7,<7'
       - name: Check plugin and Linux launcher
         run: |
-          SKYDIVE_PYTHON="$PWD/.venv/bin/python" bash install.sh --check
+          SKYDIVE_PYTHON="$RUNNER_TEMP/skydive-env/bin/python" bash install.sh --check
           python3 -B check_plugin.py
-          .venv/bin/python -B -m unittest discover -s tests
+          "$RUNNER_TEMP/skydive-env/bin/python" -B -m unittest discover -s tests
       - name: Run the isolated desktop test
-        run: .venv/bin/python -B tests/isolated.py
+        run: |
+          "$RUNNER_TEMP/skydive-env/bin/python" -B tests/isolated.py

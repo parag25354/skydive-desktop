@@ -33,7 +33,9 @@ class Setup(unittest.TestCase):
             self.assertFalse(list(home.rglob("*.exe")))
 
     def test_linux_only(self):
-        for name in ("install-windows.cmd", "install_windows.py", "windows.py", "windows_pipe.py"):
-            self.assertFalse(list(ROOT.rglob(name)))
+        for path in ("install-windows.cmd", "install_windows.py", "Skydive.cmd", "test-cursor.cmd"):
+            self.assertFalse((ROOT / path).exists())
+        for name in ("windows.py", "windows_pipe.py", "*.cmd", "*.exe"):
+            self.assertFalse(list((ROOT / "plugins").rglob(name)))
         for script in ("install.sh", "skydive"):
             subprocess.run(["bash", "-n", str(ROOT/script)], check=True)
