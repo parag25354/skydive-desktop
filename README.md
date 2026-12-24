@@ -153,21 +153,21 @@ Timed shares last 5, 10, 15, 30, 60, 120 or 240 minutes. **Unlimited** requires 
 | Distribution | Desktop / session | Status | Setup |
 | --- | --- | --- | --- |
 | **Fedora 44** | KDE Plasma · Wayland | 🟢 Tested | Automatic Fedora setup |
-| Fedora (other versions) | KDE / GNOME · Wayland | 🟡 Untested | Fedora installer available |
-| **Arch Linux** | KDE Plasma · Wayland | 🟡 Expected | Manual dependencies |
-| EndeavourOS | KDE Plasma · Wayland | 🟡 Expected | Manual dependencies |
-| Manjaro | KDE Plasma · Wayland | 🟡 Expected | Manual dependencies |
-| CachyOS | KDE Plasma · Wayland | 🟡 Expected | Manual dependencies |
-| Garuda Linux | KDE Plasma · Wayland | 🟡 Expected | Manual dependencies |
-| Ubuntu / Kubuntu | GNOME / KDE · Wayland | ⚪ Untested | Manual dependencies |
-| Debian | GNOME / KDE · Wayland | ⚪ Untested | Manual dependencies |
-| Linux Mint | Cinnamon · X11 / Wayland | ⚪ Untested | Manual setup; portal support may vary |
-| Pop!_OS | COSMIC / GNOME · Wayland | ⚪ Untested | Manual setup; portal support may vary |
-| openSUSE Leap / Tumbleweed | KDE / GNOME · Wayland | ⚪ Untested | Manual dependencies |
-| NixOS | KDE / GNOME · Wayland | ⚪ Untested | Manual environment setup |
-| Other Linux distros | Varies | ⚪ Untested | Manual setup; depends on desktop services |
+| Fedora (other versions) | KDE / GNOME · Wayland | 🟢 Expected | Fedora installer available |
+| **Arch Linux** | KDE Plasma · Wayland | 🟢 Expected | Manual dependencies |
+| EndeavourOS | KDE Plasma · Wayland | 🟢 Expected | Manual dependencies |
+| Manjaro | KDE Plasma · Wayland | 🟢 Expected | Manual dependencies |
+| CachyOS | KDE Plasma · Wayland | 🟢 Expected | Manual dependencies |
+| Garuda Linux | KDE Plasma · Wayland | 🟢 Expected | Manual dependencies |
+| Ubuntu / Kubuntu | GNOME / KDE · Wayland | 🟡 Untested | Manual dependencies |
+| Debian | GNOME / KDE · Wayland | 🟡 Untested | Manual dependencies |
+| Linux Mint | Cinnamon · X11 / Wayland | 🟡 Untested | Manual setup; portal support may vary |
+| Pop!_OS | COSMIC / GNOME · Wayland | 🟡 Untested | Manual setup; portal support may vary |
+| openSUSE Leap / Tumbleweed | KDE / GNOME · Wayland | 🟡 Untested | Manual dependencies |
+| NixOS | KDE / GNOME · Wayland | 🟡 Untested | Manual environment setup |
+| Other Linux distros | Varies | 🟡 Untested | Manual setup; depends on desktop services |
 
-🟢 **Tested** means I used this setup. 🟡 **Expected** means the KDE Wayland stack is similar to my Fedora setup, but I haven't tested that distro. ⚪ **Untested** means I can't confirm it works yet. The installer only offers automatic package installation on Fedora.
+🟢 **Tested** means I used this setup. 🟢 **Expected** means the setup should work with similar desktop services, but I haven't tested that distro. 🟡 **Untested** means I can't confirm it works yet. The installer only offers automatic package installation on Fedora.
 
 For manual setup, you need Python 3.11+, PySide6, PyGObject, Pillow, GStreamer with PipeWire, and the desktop's xdg-desktop-portal backend. See [dependencies](#dependencies), then run `bash install.sh --check`. Screen sharing and control depend on the session and portal features available on your desktop. X11 view-only checks passed under Xvfb; a physical X11 desktop and X11 control still need testing.
 
