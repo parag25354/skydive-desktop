@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Skydive
+Comment=Open Linux screen sharing controls for Codex
+Icon=video-display
+Exec=skydive
+Terminal=false
+Categories=Utility;Qt;
+StartupNotify=true

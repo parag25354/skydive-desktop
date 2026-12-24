@@ -1,0 +1,20 @@
+{
+  "name": "skydive",
+  "version": "0.4.2",
+  "description": "Consent-based Linux desktop sharing and control for Codex with a local timer and stop button.",
+  "license": "Apache-2.0",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Skydive",
+    "shortDescription": "Share and control Linux",
+    "longDescription": "Preview a Linux monitor, choose a session limit and accept access locally. Ask Codex to inspect the desktop or use real pointer and keyboard input on KDE Wayland. Stop from the circular desktop button.",
+    "category": "Productivity",
+    "brandColor": "#77E6CD",
+    "defaultPrompt": [
+      "Open the Skydive panel so I can choose a screen and timer.",
+      "Check whether my desktop is shared.",
+      "Stop my Skydive session."
+    ]
+  }
+}

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'">
+<title>Skydive</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090a0c;color:#f8f9fc;font:14px system-ui,sans-serif}
+main{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;max-width:660px;margin:auto;padding:20px;min-height:154px}
+h1{font-size:21px;letter-spacing:-.5px;margin:0}p{margin:6px 0 0;color:#ff8188;font-variant-numeric:tabular-nums}
+button{cursor:pointer;border:0;border-radius:9px;padding:10px 14px;font-weight:600}
+button:focus-visible{outline:3px solid white;outline-offset:3px}button:disabled{opacity:.6;cursor:default}
+#switch{background:#301319;border:3px solid #ff626c;color:#ff8188;border-radius:50%;width:94px;height:94px;padding:0;display:grid;justify-items:center;align-content:center;gap:8px}
+#switch span{display:block;width:21px;height:21px;border-radius:50%;border:3px solid currentColor}
+#switch.live{background:#0c271b;border-color:#4ade80;color:#65ed95}
+#switch.live span{border-radius:4px;background:#ff626c;border:none;width:16px;height:16px}
+main:has(.live) p{color:#65ed95}
+#open{background:#4ade80;color:#041914;justify-self:end}
+@media(max-width:475px){main{display:flex;flex-direction:column;justify-content:center;text-align:center;padding:16px;gap:12px}}
+</style>
+</head>
+<body>
+<main>
+<section><h1>Skydive</h1><p id="state" role="status">Checking desktop…</p></section>
+<button id="switch" disabled aria-label="Open desktop panel"><span></span><b>OFF</b></button>
+<button id="open" disabled>Open desktop panel</button>
+</main>
+<script>
+const power = document.getElementById("switch"), openPanel = document.getElementById("open");
+const state = document.getElementById("state");
+let serial = 0, connected = false, active = false, busy = false;
+const pending = new Map();
+function send(method, params) {
+  const id = ++serial;
+  return new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => { pending.delete(id); reject(new Error("Timeout")); }, 8000);
+    pending.set(id, packet => {
+      clearTimeout(timeout);
+      if (packet.error) reject(new Error("Request failed"));
+      else resolve(packet.result);
+    });
+    parent.postMessage({jsonrpc:"2.0", id, method, params}, "*");
+  });
+}
+function render(label) {
+  active = /^(Control|Live|One image) · /.test(label);
+  state.textContent = label.startsWith("Sharing is off") ? "Sharing off" : label;
+  power.classList.toggle("live", active);
+  power.querySelector("b").textContent = active ? "STOP" : "OFF";
+  power.setAttribute("aria-label",active ? "Stop sharing now" : "Open desktop panel");
+  power.disabled = openPanel.disabled = false;
+}
+async function call(tool) {
+  if (!connected || busy && tool === "status") return;
+  const request = ++serial;
+  busy = true;
+  try {
+    const result = await send("tools/call", {name:"skydive_"+tool,arguments:{}});
+    if (request+1 === serial && tool !== "panel") render(result.content[0].text);
+    if (tool === "panel" && !active) state.textContent = result.content[0].text;
+  } catch {
+    state.textContent = "Check the desktop panel";
+  } finally { busy = false; }
+}
+window.addEventListener("message", event => {
+  if (event.source !== parent || event.data?.jsonrpc !== "2.0") return;
+  const message = event.data;
+  if (pending.has(message.id)) {
+    const done = pending.get(message.id);
+    pending.delete(message.id);
+    done(message);
+  }
+});
+openPanel.onclick = () => call("panel");
+power.onclick = () => call(active ? "stop" : "panel");
+send("ui/initialize", {appInfo:{name:"Skydive",version:"0.4.2"},appCapabilities:{},protocolVersion:"2026-01-26"})
+.then(() => {
+  connected = true;
+  parent.postMessage({jsonrpc:"2.0",method:"ui/notifications/initialized",params:{}}, "*");
+  call("status");
+  setInterval(() => { if (!document.hidden) call("status"); }, 2000);
+}).catch(() => { state.textContent = "Use the local Skydive window"; });
+</script>
+</body>
+</html>

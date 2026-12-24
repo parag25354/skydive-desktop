@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+[[ $(uname -s) == Linux ]] || { echo "Skydive requires Linux." >&2; exit 1; }
+here=$(dirname "$(readlink -f "$0")")
+home="$HOME/.local/share/skydive"
+if [[ -f "$here/install.sh" ]]; then
+    root="$here"
+else
+    root="$home"
+fi
+py=python3
+if [[ -s "$home/python-path" ]]; then
+    read -r py < "$home/python-path"
+elif [[ -x "$home/venv/bin/python" ]]; then
+    py="$home/venv/bin/python"
+fi
+py=${SKYDIVE_PYTHON:-$py}
+if [[ ${1:-start} == start ]]; then
+    if ! "$py" -B -I -c 'import PySide6.QtWidgets, gi, PIL' 2>/dev/null; then
+        echo "Extract the full Linux ZIP and run bash install.sh in its folder." >&2
+        exit 1
+    fi
+fi
+exec "$py" -B -I "$root/plugins/skydive/desktop.py" "$@"

@@ -1,0 +1,20 @@
+{
+  "name": "skydive-linux",
+  "interface": {
+    "displayName": "Skydive for Linux"
+  },
+  "plugins": [
+    {
+      "name": "skydive",
+      "source": {
+        "source": "local",
+        "path": "./plugins/skydive"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
