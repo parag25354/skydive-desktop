@@ -20,11 +20,12 @@ class Video:
     def __init__(self, fd, display):
         self.fd = fd
         self.pipeline = None
+        self._last_frame = None
         try:
             if not plugins():
                 raise Blocked("Install PipeWire and GStreamer plug-ins.")
             self.pipeline = Gst.parse_launch(
-                "pipewiresrc name=source always-copy=true ! videoconvert ! "
+                "pipewiresrc name=source always-copy=false ! videoconvert ! "
                 "video/x-raw,format=RGB ! appsink name=frames sync=false max-buffers=1 drop=true")
             source = self.pipeline.get_by_name("source")
             source.set_property("fd", fd)
@@ -45,11 +46,22 @@ class Video:
             Gst.MessageType.ERROR | Gst.MessageType.EOS)
 
     def read(self):
-        # Drain the previous observation. Do not return a cached frame on timeout.
-        self.sink.try_pull_sample(0)
-        sample = self.sink.try_pull_sample(850 * Gst.MSECOND)
+        # Drain queued buffers to the newest sample without discarding the last valid frame
+        # on an idle Wayland desktop (PipeWire ScreenCast only pushes frames on damage).
+        sample = None
+        while True:
+            newer = self.sink.try_pull_sample(0)
+            if newer is None:
+                break
+            sample = newer
         if sample is None:
-            raise TimeoutError
+            last = getattr(self, "_last_frame", None)
+            wait_ms = 40 if last is not None else 850
+            sample = self.sink.try_pull_sample(wait_ms * Gst.MSECOND)
+            if sample is None:
+                if last is not None and self.healthy():
+                    return last.copy()
+                raise TimeoutError
         buffer = sample.get_buffer()
         caps = sample.get_caps()
         info = GstVideo.VideoInfo.new_from_caps(caps)
@@ -68,10 +80,13 @@ class Video:
         if not (0 < info.width * info.height <= 33554432 and
                 info.width * 3 <= stride and offset + stride * info.height <= buffer.get_size()):
             raise Blocked("Invalid stream dimensions.")
-        return Image.frombytes("RGB", (info.width, info.height),
-                               buffer.extract_dup(offset, stride * info.height), "raw", "RGB", stride)
+        frame = Image.frombytes("RGB", (info.width, info.height),
+                                buffer.extract_dup(offset, stride * info.height), "raw", "RGB", stride)
+        self._last_frame = frame
+        return frame
 
     def close(self):
+        self._last_frame = None
         if self.pipeline:
             self.pipeline.set_state(Gst.State.NULL)
             self.pipeline = None

@@ -13,6 +13,7 @@ __pycache__/
 *.sqlite*
 dist/
 build/
+rust/target/
 
 !docs/panel.png
 !docs/live.png

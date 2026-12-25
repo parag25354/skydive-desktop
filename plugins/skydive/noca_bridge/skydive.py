@@ -277,6 +277,8 @@ def main():
         return run()
     if args.action == "mcp":
         for line in sys.stdin:
+            if not line.strip():
+                continue
             try:
                 response = rpc(json.loads(line))
             except ValueError:
